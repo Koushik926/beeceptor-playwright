@@ -546,6 +546,25 @@ class MockRulePage {
    * Output: the header is appended to the composer.
    */
   async _addHeader(section, name, value, sectionLabel) {
+    const headerSection = this._sectionByText(sectionLabel);
+    const nameInputs = headerSection.getByPlaceholder(/^header name$/i);
+    const valueInputs = headerSection.getByPlaceholder(/^value$/i);
+
+    // Beeceptor auto-populates a default "Content-Type" header row once dynamic mock
+    // responses are enabled (see _fillFirstVisibleOptionalField). Reusing an already-blank
+    // row here instead of unconditionally clicking "+ Add Header" avoids leaving a second,
+    // permanently-empty row behind, which fails Beeceptor's "Header key must be
+    // alphanumeric" validation on save and keeps the composer open indefinitely.
+    const existingCount = await nameInputs.count().catch(() => 0);
+    for (let i = 0; i < existingCount; i += 1) {
+      const currentValue = await nameInputs.nth(i).inputValue().catch(() => '');
+      if (!currentValue) {
+        await nameInputs.nth(i).fill(name);
+        await valueInputs.nth(i).fill(value);
+        return;
+      }
+    }
+
     const addHeaderButton = section.getByRole('button', { name: /add header/i }).or(section.getByText(/add header/i));
     if (!(await addHeaderButton.isVisible().catch(() => false))) {
       return;
@@ -553,12 +572,10 @@ class MockRulePage {
 
     await addHeaderButton.click();
 
-    const headerSection = this._sectionByText(sectionLabel);
-    const inputs = headerSection.getByRole('textbox');
-
-    if ((await inputs.count().catch(() => 0)) >= 2) {
-      await inputs.nth(0).fill(name);
-      await inputs.nth(1).fill(value);
+    const newIndex = (await nameInputs.count().catch(() => 0)) - 1;
+    if (newIndex >= 0) {
+      await nameInputs.nth(newIndex).fill(name);
+      await valueInputs.nth(newIndex).fill(value);
     }
   }
 

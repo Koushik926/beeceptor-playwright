@@ -85,12 +85,12 @@ npx playwright install
 
 | Variable | Required | Purpose |
 | --- | --- | --- |
-| `BEECEPTER_EMAIL` | Yes | Beeceptor login email |
-| `BEECEPTER_PASSWORD` | Yes | Beeceptor login password |
-| `BEECEPTER_BASE_URL` | Yes | Beeceptor application URL |
-| `BEECEPTER_ENDPOINT_NAME` | Yes | Base endpoint name used for the test run |
-| `BEECEPTER_WEBHOOK_URL` | Yes | Callout target, defaults to `https://httpbin.org/post` |
-| `BEECEPTER_TARGET_URL` | Yes | Reserved fallback callout target |
+| `BEECEPTOR_EMAIL` | Yes | Beeceptor login email |
+| `BEECEPTOR_PASSWORD` | Yes | Beeceptor login password |
+| `BEECEPTOR_BASE_URL` | Yes | Beeceptor application URL |
+| `BEECEPTOR_ENDPOINT_NAME` | Yes | Base endpoint name used for the test run |
+| `BEECEPTOR_WEBHOOK_URL` | Yes | Callout target, defaults to `https://httpbin.org/post` |
+| `BEECEPTOR_TARGET_URL` | Yes | Reserved fallback callout target |
 | `PW_HEADLESS` | No | Set to `false` to run headed |
 
 ## Execution

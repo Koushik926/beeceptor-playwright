@@ -1,6 +1,6 @@
 const { expect } = require('@playwright/test');
 const { createLogger } = require('../utils/logger');
-const { buildPublicEndpointUrl, buildConsoleUrl, escapeRegExp, firstVisibleLocator, waitForFirstVisibleLocator } = require('../utils/helper');
+const { buildPublicEndpointUrl, buildConsoleUrl, escapeRegExp, waitForFirstVisibleLocator } = require('../utils/helper');
 const { MockRulePage } = require('./MockRulePage');
 
 class EndpointPage {
@@ -170,10 +170,28 @@ class EndpointPage {
    * Output: the first visible request-history control or null.
    */
   async _findRequestHistoryControl() {
-    return firstVisibleLocator([
+    const candidates = [
       this.page.getByRole('button', { name: /request history/i }),
       this.page.getByRole('link', { name: /request history/i }),
-    ]);
+    ];
+
+    for (const candidate of candidates) {
+      if (!(await candidate.isVisible().catch(() => false))) {
+        continue;
+      }
+
+      // Beeceptor renders a "Request History"-labeled upsell link (href -> /pricing) instead of
+      // a real control when the current plan doesn't include request history. Treat it as
+      // unavailable rather than clicking through to the pricing page.
+      const href = await candidate.getAttribute('href').catch(() => null);
+      if (href && href.includes('/pricing')) {
+        continue;
+      }
+
+      return candidate;
+    }
+
+    return null;
   }
 
   /**
