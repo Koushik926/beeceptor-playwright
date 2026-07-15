@@ -1,13 +1,13 @@
 const { test, expect, request: playwrightRequest } = require('@playwright/test');
 const { LoginPage } = require('../pages/LoginPage');
 const { DashboardPage } = require('../pages/DashboardPage');
-const { buildPublicEndpointUrl, postUntilRuleMatches, readJsonFixture } = require('../utils/helper');
-const { createLogger } = require('../utils/logger');
 const {
-  getAuthCredentials,
-  getEndpointName,
-  getWebhookUrl,
-} = require('../config/env');
+  buildPublicEndpointUrl,
+  postUntilRuleMatches,
+  readJsonFixture,
+} = require('../utils/helper');
+const { createLogger } = require('../utils/logger');
+const { getAuthCredentials, getEndpointName, getWebhookUrl } = require('../config/env');
 
 const logger = createLogger('httpCallout.spec');
 const fixture = readJsonFixture('testData.json');
@@ -66,7 +66,10 @@ test.describe.serial('Beeceptor HTTP Callout workflow', () => {
         .waitFor({ state: 'hidden', timeout: 5_000 })
         .catch(() => undefined);
     } catch (error) {
-      logger.warn({ endpointName, error: error.message }, 'Pre-test rule cleanup failed; proceeding');
+      logger.warn(
+        { endpointName, error: error.message },
+        'Pre-test rule cleanup failed; proceeding'
+      );
     }
 
     createdRuleIdentifiers.length = 0;
@@ -133,15 +136,25 @@ test.describe.serial('Beeceptor HTTP Callout workflow', () => {
         { data: requestPayload }
       );
 
-      expect(response.status(), 'Expected the synchronous callout request to return HTTP 200.').toBe(200);
+      expect(
+        response.status(),
+        'Expected the synchronous callout request to return HTTP 200.'
+      ).toBe(200);
 
       const responseJson = await response.json();
       expect(responseJson, 'Expected the synchronous response body to be valid JSON.').toBeTruthy();
-      expect(responseJson.url, 'Expected Beeceptor to route the callout to httpbin.org/post.').toContain('/post');
-      expect(responseJson.json, 'Expected httpbin to echo the original request payload in the json field.').toMatchObject(
-        requestPayload
-      );
-      expect(responseJson.headers, 'Expected httpbin to return response headers in the payload.').toBeDefined();
+      expect(
+        responseJson.url,
+        'Expected Beeceptor to route the callout to httpbin.org/post.'
+      ).toContain('/post');
+      expect(
+        responseJson.json,
+        'Expected httpbin to echo the original request payload in the json field.'
+      ).toMatchObject(requestPayload);
+      expect(
+        responseJson.headers,
+        'Expected httpbin to return response headers in the payload.'
+      ).toBeDefined();
     });
 
     await test.step('create asynchronous custom-payload rule', async () => {
@@ -158,10 +171,16 @@ test.describe.serial('Beeceptor HTTP Callout workflow', () => {
         { data: requestPayload }
       );
 
-      expect(response.status(), 'Expected the asynchronous callout request to return HTTP 200.').toBe(200);
+      expect(
+        response.status(),
+        'Expected the asynchronous callout request to return HTTP 200.'
+      ).toBe(200);
 
       const responseJson = await response.json();
-      expect(responseJson, 'Expected the asynchronous response body to be valid JSON.').toMatchObject({
+      expect(
+        responseJson,
+        'Expected the asynchronous response body to be valid JSON.'
+      ).toMatchObject({
         status: 'accepted',
         transactionId: requestPayload.id,
         queryId,
@@ -169,7 +188,9 @@ test.describe.serial('Beeceptor HTTP Callout workflow', () => {
     });
 
     await test.step('verify request history when the feature is available', async () => {
-      const historyVerified = await endpointPage.verifyRequestHistoryIfAvailable(asyncRule.request.path);
+      const historyVerified = await endpointPage.verifyRequestHistoryIfAvailable(
+        asyncRule.request.path
+      );
       if (!historyVerified) {
         logger.info(
           { endpointName },

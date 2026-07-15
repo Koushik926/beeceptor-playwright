@@ -50,7 +50,9 @@ class MockRulePage {
    * Output: the dialog is confirmed open, with any broken-template glitch already recovered from.
    */
   async _assertDialogReady() {
-    await expect(this.rulesDialog, 'Expected the Mock Rules dialog to be open.').toBeVisible({ timeout: 30_000 });
+    await expect(this.rulesDialog, 'Expected the Mock Rules dialog to be open.').toBeVisible({
+      timeout: 30_000,
+    });
     await expect(
       this.rulesDialog.getByRole('heading', { name: /^Mock Rules$/i }),
       'Expected the Mock Rules dialog heading to be visible.'
@@ -68,12 +70,18 @@ class MockRulePage {
         { endpointName: this.endpointName },
         'Mock Rules dialog rendered a broken Vue template; reloading to recover'
       );
-      const mockRulesControl = this.page.locator('[data-bs-target=".allRules"]').filter({ hasText: /mock rules/i }).first()
+      const mockRulesControl = this.page
+        .locator('[data-bs-target=".allRules"]')
+        .filter({ hasText: /mock rules/i })
+        .first()
         .or(this.page.getByRole('button', { name: /mock rules/i }));
       await this.page.reload();
       await mockRulesControl.waitFor({ state: 'visible', timeout: 30_000 }).catch(() => undefined);
       await mockRulesControl.click().catch(() => undefined);
-      await expect(this.rulesDialog, 'Expected the Mock Rules dialog to reopen after reload.').toBeVisible({ timeout: 30_000 });
+      await expect(
+        this.rulesDialog,
+        'Expected the Mock Rules dialog to reopen after reload.'
+      ).toBeVisible({ timeout: 30_000 });
       await expect(
         this.rulesDialog.getByRole('heading', { name: /^Mock Rules$/i }),
         'Expected the Mock Rules dialog heading to be visible after reload.'
@@ -110,9 +118,12 @@ class MockRulePage {
     // Beeceptor's v2 callout composer labels this button plain "Save" (id="saveV2Callout"),
     // not "Save Callout Rule" — the older proxy/CRUD editors have their own "Save" buttons
     // (ids saveProxy/saveCrud) but those editors stay display:none while this one is open.
-    const saveButton = this.rulesDialog.locator('#saveV2Callout')
+    const saveButton = this.rulesDialog
+      .locator('#saveV2Callout')
       .or(this.rulesDialog.getByRole('button', { name: /^save$/i }));
-    await expect(saveButton, 'Expected the Save button to be visible before saving.').toBeVisible({ timeout: 15_000 });
+    await expect(saveButton, 'Expected the Save button to be visible before saving.').toBeVisible({
+      timeout: 15_000,
+    });
 
     await saveButton.click();
 
@@ -133,11 +144,15 @@ class MockRulePage {
       // .first(): this only needs to confirm a saved row exists, not that it's unique. Without
       // it, a leftover duplicate row (same method/path) makes toBeVisible() throw a strict-mode
       // violation ("resolved to 2 elements") instead of a normal assertion result.
-      const savedRuleRow = this.rulesDialog.locator('.rule-row')
+      const savedRuleRow = this.rulesDialog
+        .locator('.rule-row')
         .filter({ hasText: rule.request.method })
         .filter({ hasText: new RegExp(escapeRegExp(rule.request.path), 'i') })
         .first();
-      await expect(savedRuleRow, `Expected the saved rule path "${rule.request.path}" to be visible after save.`).toBeVisible({ timeout: 30_000 });
+      await expect(
+        savedRuleRow,
+        `Expected the saved rule path "${rule.request.path}" to be visible after save.`
+      ).toBeVisible({ timeout: 30_000 });
     }
   }
 
@@ -151,7 +166,10 @@ class MockRulePage {
     // rule cap is reached one orphan at a time this way). Deleting only the first match here left
     // the rest permanently stuck, so keep deleting the first match until none remain.
     await this._assertDialogReady();
-    const row = this.rulesDialog.locator('.rule-row').filter({ hasText: new RegExp(escapeRegExp(ruleIdentifier), 'i') }).first();
+    const row = this.rulesDialog
+      .locator('.rule-row')
+      .filter({ hasText: new RegExp(escapeRegExp(ruleIdentifier), 'i') })
+      .first();
     const exists = await row
       .waitFor({ state: 'visible', timeout: 5_000 })
       .then(() => true)
@@ -172,7 +190,10 @@ class MockRulePage {
    * Output: the rule is removed when Beeceptor exposes a delete control.
    */
   async deleteRule(ruleIdentifier) {
-    this.logger.info({ endpointName: this.endpointName, ruleIdentifier }, 'Deleting HTTP Callout rule');
+    this.logger.info(
+      { endpointName: this.endpointName, ruleIdentifier },
+      'Deleting HTTP Callout rule'
+    );
 
     // Not assertOpen(): deleting must not wait on #createNew, which Beeceptor hides once the
     // free-plan rule cap is reached — see _assertDialogReady.
@@ -180,11 +201,16 @@ class MockRulePage {
 
     const escapedId = escapeRegExp(ruleIdentifier);
 
-    const matchingRows = this.rulesDialog.locator('.rule-row').filter({ hasText: new RegExp(escapedId, 'i') });
+    const matchingRows = this.rulesDialog
+      .locator('.rule-row')
+      .filter({ hasText: new RegExp(escapedId, 'i') });
     const rowCountBeforeDelete = await matchingRows.count();
     const ruleRow = matchingRows.first();
 
-    await expect(ruleRow, `Expected to find the rule row for "${ruleIdentifier}" before deleting it.`).toBeVisible({ timeout: 30_000 });
+    await expect(
+      ruleRow,
+      `Expected to find the rule row for "${ruleIdentifier}" before deleting it.`
+    ).toBeVisible({ timeout: 30_000 });
 
     // Beeceptor renders both action layouts in the DOM at once and toggles which is visible
     // via CSS breakpoint (d-none/d-sm-flex vs d-block/d-sm-none): desktop-width viewports (what
@@ -213,15 +239,22 @@ class MockRulePage {
         await desktopDeleteButton.click();
       } else {
         const toggleBtn = ruleRow.locator('button[data-bs-toggle="dropdown"]').last();
-        await expect(toggleBtn, 'Expected a dropdown toggle in the rule row action area.').toBeVisible({ timeout: 5_000 });
+        await expect(
+          toggleBtn,
+          'Expected a dropdown toggle in the rule row action area.'
+        ).toBeVisible({ timeout: 5_000 });
         await toggleBtn.click();
 
         // Beeceptor renders the open dropdown menu with class "show".
         const openMenu = this.page.locator('.dropdown-menu.show').last();
-        const deleteItem = openMenu.getByRole('link', { name: /delete/i })
+        const deleteItem = openMenu
+          .getByRole('link', { name: /delete/i })
           .or(openMenu.getByText(/^delete$/i));
 
-        await expect(deleteItem, 'Expected a Delete option in the rule action dropdown.').toBeVisible({ timeout: 5_000 });
+        await expect(
+          deleteItem,
+          'Expected a Delete option in the rule action dropdown.'
+        ).toBeVisible({ timeout: 5_000 });
         await deleteItem.click();
       }
     } finally {
@@ -285,13 +318,17 @@ class MockRulePage {
     // getByText matches option text too, so an unscoped-by-tag search hits a second strict-mode
     // violation between the option and the real description.
     await expect(
-      section.locator('span').filter({ hasText: mode === 'asynchronous' ? /immediate mock response/i : /wait for the target endpoint/i }),
+      section.locator('span').filter({
+        hasText:
+          mode === 'asynchronous' ? /immediate mock response/i : /wait for the target endpoint/i,
+      }),
       'Expected the selected response behavior description to update after choosing the mode.'
     ).toBeVisible({ timeout: 15_000 });
 
     if (mode === 'asynchronous') {
       const statusCode = behavior.statusCode ?? 200;
-      const responseBody = behavior.responseBody || '{\n  "message": "This is an instant response!"\n}';
+      const responseBody =
+        behavior.responseBody || '{\n  "message": "This is an instant response!"\n}';
 
       await this._fillField(section, /response delayed by/i, String(behavior.delaySeconds ?? 0));
       await this._fillField(section, /return http status as/i, String(statusCode));
@@ -335,7 +372,7 @@ class MockRulePage {
       const template = callout.payloadTemplate;
       if (!template) {
         throw new Error(
-          'A payloadTemplate is required when payloadMode is set to "Build a custom payload". Use Beeceptor template helpers such as {{oReqBody \'name\'}}, {{oReqBody \'amount\'}}, {{oReqQueryParam \'id\'}}, and {{oResBody \'transactionId\'}}.'
+          "A payloadTemplate is required when payloadMode is set to \"Build a custom payload\". Use Beeceptor template helpers such as {{oReqBody 'name'}}, {{oReqBody 'amount'}}, {{oReqQueryParam 'id'}}, and {{oResBody 'transactionId'}}."
         );
       }
 
@@ -362,13 +399,17 @@ class MockRulePage {
     // editor (same pattern as the other fields), but the input keeps a placeholder="Description"
     // we can match on directly. Other hidden editor templates (CRUD, legacy proxy) reuse the
     // same placeholder text, so this must stay scoped to the active callout composer.
-    const descriptionField = this.calloutEditor.getByPlaceholder(/^description$/i).or(
-      this.calloutEditor.getByRole('textbox', { name: /description/i })
-    ).or(this.calloutEditor.getByLabel(/description/i));
+    const descriptionField = this.calloutEditor
+      .getByPlaceholder(/^description$/i)
+      .or(this.calloutEditor.getByRole('textbox', { name: /description/i }))
+      .or(this.calloutEditor.getByLabel(/description/i));
 
     if (await descriptionField.isVisible().catch(() => false)) {
       await descriptionField.fill(description);
-      await expect(descriptionField, 'Expected the rule description field to contain the supplied text.').toHaveValue(description);
+      await expect(
+        descriptionField,
+        'Expected the rule description field to contain the supplied text.'
+      ).toHaveValue(description);
     }
   }
 
@@ -378,12 +419,17 @@ class MockRulePage {
    * Output: saved rule row is verified.
    */
   async _assertRuleSaved(rule) {
-    const identifiers = [rule.description, rule.request.path, rule.callout.targetEndpoint].filter(Boolean);
+    const identifiers = [rule.description, rule.request.path, rule.callout.targetEndpoint].filter(
+      Boolean
+    );
 
     for (const identifier of identifiers) {
       const locator = this.rulesDialog.getByText(new RegExp(escapeRegExp(identifier), 'i')).first();
       if (await locator.isVisible().catch(() => false)) {
-        await expect(locator, `Expected the saved rule identifier "${identifier}" to be visible.`).toBeVisible();
+        await expect(
+          locator,
+          `Expected the saved rule identifier "${identifier}" to be visible.`
+        ).toBeVisible();
         return;
       }
     }
@@ -413,8 +459,7 @@ class MockRulePage {
       mode: behavior.mode === 'asynchronous' ? 'asynchronous' : 'synchronous',
       delaySeconds: behavior.delaySeconds ?? 0,
       statusCode: behavior.statusCode ?? 200,
-      responseBody:
-        behavior.responseBody || '{\n  "message": "This is an instant response!"\n}',
+      responseBody: behavior.responseBody || '{\n  "message": "This is an instant response!"\n}',
       responseHeaders: behavior.responseHeaders || [],
     };
 
@@ -456,7 +501,8 @@ class MockRulePage {
       .locator(tags)
       .first();
 
-    return structural.or(section.getByRole('combobox', { name: label }))
+    return structural
+      .or(section.getByRole('combobox', { name: label }))
       .or(section.getByRole('textbox', { name: label }))
       .or(section.getByLabel(label));
   }
@@ -468,7 +514,9 @@ class MockRulePage {
    */
   async _selectCombobox(section, label, option) {
     const field = this._fieldByLabel(section, label, 'select');
-    await expect(field, `Expected a combobox for ${label} to be visible.`).toBeVisible({ timeout: 15_000 });
+    await expect(field, `Expected a combobox for ${label} to be visible.`).toBeVisible({
+      timeout: 15_000,
+    });
     await field.selectOption({ label: option });
   }
 
@@ -479,7 +527,9 @@ class MockRulePage {
    */
   async _fillField(section, label, value) {
     const field = this._fieldByLabel(section, label, 'input, textarea');
-    await expect(field, `Expected a textbox for ${label} to be visible.`).toBeVisible({ timeout: 15_000 });
+    await expect(field, `Expected a textbox for ${label} to be visible.`).toBeVisible({
+      timeout: 15_000,
+    });
     await field.fill(value);
   }
 
@@ -489,18 +539,22 @@ class MockRulePage {
    * Output: textarea is populated when present.
    */
   async _fillOptionalTextarea(section, label, value) {
-    const labelText = String(label).toLowerCase().includes('request body') ? 'Request body' : 'Response body';
+    const labelText = String(label).toLowerCase().includes('request body')
+      ? 'Request body'
+      : 'Response body';
     const field = section
       .locator(
         `xpath=.//*[contains(normalize-space(.), "${labelText}") and not(.//*[contains(normalize-space(.), "${labelText}")])]/following::*[self::textarea or @role="textbox"][1]`
       )
-      .or(section
-      .locator('label')
-      .filter({ hasText: label })
-      .locator('xpath=..')
-      .locator('textarea, input')
-      .or(section.getByRole('textbox', { name: label }))
-      .or(section.getByLabel(label)));
+      .or(
+        section
+          .locator('label')
+          .filter({ hasText: label })
+          .locator('xpath=..')
+          .locator('textarea, input')
+          .or(section.getByRole('textbox', { name: label }))
+          .or(section.getByLabel(label))
+      );
     await this._fillFirstVisibleOptionalField(field, value, label);
   }
 
@@ -520,13 +574,19 @@ class MockRulePage {
           const dynamicResponseCheckbox = candidate.locator(
             'xpath=following::*[@role="checkbox" or self::input[@type="checkbox"]][1]'
           );
-          if ((await dynamicResponseCheckbox.isVisible().catch(() => false)) && !(await dynamicResponseCheckbox.isChecked())) {
+          if (
+            (await dynamicResponseCheckbox.isVisible().catch(() => false)) &&
+            !(await dynamicResponseCheckbox.isChecked())
+          ) {
             await dynamicResponseCheckbox.check();
           }
         }
         await expect
           .poll(
-            async () => (await candidate.inputValue().catch(() => candidate.textContent().catch(() => ''))).trim(),
+            async () =>
+              (
+                await candidate.inputValue().catch(() => candidate.textContent().catch(() => ''))
+              ).trim(),
             {
               timeout: 5_000,
               message: `Expected the ${label} editor to contain the configured template.`,
@@ -557,7 +617,10 @@ class MockRulePage {
     // alphanumeric" validation on save and keeps the composer open indefinitely.
     const existingCount = await nameInputs.count().catch(() => 0);
     for (let i = 0; i < existingCount; i += 1) {
-      const currentValue = await nameInputs.nth(i).inputValue().catch(() => '');
+      const currentValue = await nameInputs
+        .nth(i)
+        .inputValue()
+        .catch(() => '');
       if (!currentValue) {
         await nameInputs.nth(i).fill(name);
         await valueInputs.nth(i).fill(value);
@@ -565,7 +628,9 @@ class MockRulePage {
       }
     }
 
-    const addHeaderButton = section.getByRole('button', { name: /add header/i }).or(section.getByText(/add header/i));
+    const addHeaderButton = section
+      .getByRole('button', { name: /add header/i })
+      .or(section.getByText(/add header/i));
     if (!(await addHeaderButton.isVisible().catch(() => false))) {
       return;
     }
@@ -586,16 +651,17 @@ class MockRulePage {
    */
   _sectionByText(titleMatcher) {
     // Prioritize semantic roles for section identification.
-    return this.calloutEditor.getByRole('region', { name: titleMatcher }).or(
-      this.calloutEditor.getByRole('group', { name: titleMatcher })
-    ).or(
-      // Fallback: scope to Bootstrap cards (div.card) within the active callout composer only —
-      // other rule-editor templates in the DOM can carry matching card headers too.
-      this.calloutEditor
-        .locator('div.card, fieldset, section')
-        .filter({ hasText: titleMatcher })
-        .last()
-    );
+    return this.calloutEditor
+      .getByRole('region', { name: titleMatcher })
+      .or(this.calloutEditor.getByRole('group', { name: titleMatcher }))
+      .or(
+        // Fallback: scope to Bootstrap cards (div.card) within the active callout composer only —
+        // other rule-editor templates in the DOM can carry matching card headers too.
+        this.calloutEditor
+          .locator('div.card, fieldset, section')
+          .filter({ hasText: titleMatcher })
+          .last()
+      );
   }
 
   /**
@@ -622,11 +688,15 @@ class MockRulePage {
       ).toBeVisible({ timeout: 15_000 });
       await newRuleMenuButton.click();
 
-      const calloutItem = this.rulesDialog.getByRole('menuitem', { name: /new callout rule/i })
+      const calloutItem = this.rulesDialog
+        .getByRole('menuitem', { name: /new callout rule/i })
         .or(this.rulesDialog.getByRole('link', { name: /new callout rule/i }))
         .or(this.rulesDialog.getByText('New Callout Rule'));
 
-      await expect(calloutItem, 'Expected the New Callout Rule menu item to be visible.').toBeVisible({ timeout: 15_000 });
+      await expect(
+        calloutItem,
+        'Expected the New Callout Rule menu item to be visible.'
+      ).toBeVisible({ timeout: 15_000 });
       await calloutItem.click();
 
       // The Cancel button is only rendered inside the rule editor form, never in the rules list.
@@ -660,7 +730,10 @@ class MockRulePage {
       let cancelCount = await cancelButtons.count().catch(() => 0);
       let cancelAttempts = 0;
       while (cancelCount > 0 && cancelAttempts < 5) {
-        await cancelButtons.first().click().catch(() => undefined);
+        await cancelButtons
+          .first()
+          .click()
+          .catch(() => undefined);
         await this.page.waitForTimeout(300);
         cancelCount = await cancelButtons.count().catch(() => 0);
         cancelAttempts += 1;
@@ -671,10 +744,15 @@ class MockRulePage {
           { endpointName: this.endpointName },
           'Cancel button(s) did not clear the broken rule-editor template; reloading the page to recover'
         );
-        const mockRulesControl = this.page.locator('[data-bs-target=".allRules"]').filter({ hasText: /mock rules/i }).first()
+        const mockRulesControl = this.page
+          .locator('[data-bs-target=".allRules"]')
+          .filter({ hasText: /mock rules/i })
+          .first()
           .or(this.page.getByRole('button', { name: /mock rules/i }));
         await this.page.reload();
-        await mockRulesControl.waitFor({ state: 'visible', timeout: 30_000 }).catch(() => undefined);
+        await mockRulesControl
+          .waitFor({ state: 'visible', timeout: 30_000 })
+          .catch(() => undefined);
         await mockRulesControl.click().catch(() => undefined);
         await this.assertOpen();
       }

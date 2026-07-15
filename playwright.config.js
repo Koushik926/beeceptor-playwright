@@ -15,10 +15,7 @@ module.exports = defineConfig({
   forbidOnly: ci,
   retries: ci ? 2 : 1,
   workers: ci ? 1 : undefined,
-  reporter: [
-    ['html', { open: 'never', outputFolder: 'reports/html' }],
-    ['list'],
-  ],
+  reporter: [['html', { open: 'never', outputFolder: 'reports/html' }], ['list']],
   outputDir: 'reports/test-artifacts',
   use: {
     baseURL,

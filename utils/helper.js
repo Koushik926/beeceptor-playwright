@@ -34,7 +34,9 @@ function createEndpointName(baseName) {
     .replace(/-+$/, '')
     .replace(/-+/g, '-');
 
-  const uniqueSuffix = createUniqueSuffix().replace(/[^a-z0-9]/g, '').slice(0, 8);
+  const uniqueSuffix = createUniqueSuffix()
+    .replace(/[^a-z0-9]/g, '')
+    .slice(0, 8);
   const separator = '-';
   const maxBaseLength = 40 - separator.length - uniqueSuffix.length;
   const trimmedBase = normalizedBase.slice(0, Math.max(5, maxBaseLength));
@@ -108,7 +110,12 @@ async function waitForFirstVisibleLocator(locators, timeoutMs = 30_000) {
 async function throwIfBeeceptorBlocked(page, action = 'the current action') {
   // Using getByText with a combined regex for multiple block messages.
   const blockMessage = page
-    .getByText(new RegExp(`${escapeRegExp(TEXT.rateLimitMessage)}|too many requests|maximum limit of creating endpoints|high number of connection attempts|paused access`, 'i'))
+    .getByText(
+      new RegExp(
+        `${escapeRegExp(TEXT.rateLimitMessage)}|too many requests|maximum limit of creating endpoints|high number of connection attempts|paused access`,
+        'i'
+      )
+    )
     .first();
 
   // Check if the block message is visible without waiting indefinitely.
@@ -132,7 +139,12 @@ async function throwIfBeeceptorBlocked(page, action = 'the current action') {
  * still hits the default "nothing configured" response or a transient error even though the rule
  * is genuinely in place.
  */
-async function postUntilRuleMatches(apiContext, path, options, { attempts = 5, delayMs = 1000 } = {}) {
+async function postUntilRuleMatches(
+  apiContext,
+  path,
+  options,
+  { attempts = 5, delayMs = 1000 } = {}
+) {
   let lastResponse;
   let lastBody;
 
@@ -204,4 +216,3 @@ module.exports = {
   throwIfBeeceptorBlocked,
   waitForFirstVisibleLocator,
 };
-

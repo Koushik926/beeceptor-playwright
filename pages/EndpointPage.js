@@ -1,6 +1,11 @@
 const { expect } = require('@playwright/test');
 const { createLogger } = require('../utils/logger');
-const { buildPublicEndpointUrl, buildConsoleUrl, escapeRegExp, waitForFirstVisibleLocator } = require('../utils/helper');
+const {
+  buildPublicEndpointUrl,
+  buildConsoleUrl,
+  escapeRegExp,
+  waitForFirstVisibleLocator,
+} = require('../utils/helper');
 const { MockRulePage } = require('./MockRulePage');
 
 class EndpointPage {
@@ -30,11 +35,17 @@ class EndpointPage {
       this.page.getByText(/loading configuration/i),
     ]);
 
-    await expect(loadedSignal, `Expected the Beeceptor endpoint console for "${this.endpointName}" to be visible.`).toBeVisible({
+    await expect(
+      loadedSignal,
+      `Expected the Beeceptor endpoint console for "${this.endpointName}" to be visible.`
+    ).toBeVisible({
       timeout: 30_000,
     });
 
-    await expect(this.page, `Expected the console URL to contain the endpoint name "${this.endpointName}".`).toHaveURL(/\/console\//);
+    await expect(
+      this.page,
+      `Expected the console URL to contain the endpoint name "${this.endpointName}".`
+    ).toHaveURL(/\/console\//);
   }
 
   /**
@@ -55,7 +66,10 @@ class EndpointPage {
 
     const mockRulesControl = this._getMockRulesControl();
 
-    await expect(mockRulesControl, 'Expected the Mock Rules control to be visible before opening it.').toBeVisible({ timeout: 30_000 });
+    await expect(
+      mockRulesControl,
+      'Expected the Mock Rules control to be visible before opening it.'
+    ).toBeVisible({ timeout: 30_000 });
 
     const dialogHeading = this.page.getByRole('heading', { name: /mock rules/i });
 
@@ -81,7 +95,10 @@ class EndpointPage {
       );
     }
 
-    await expect(dialogHeading, 'Expected the Mock Rules dialog to open after clicking the control.').toBeVisible({ timeout: 30_000 });
+    await expect(
+      dialogHeading,
+      'Expected the Mock Rules dialog to open after clicking the control.'
+    ).toBeVisible({ timeout: 30_000 });
 
     return new MockRulePage(this.page, this.endpointName);
   }
@@ -104,7 +121,9 @@ class EndpointPage {
     const historyControl = await this._findRequestHistoryControl();
 
     if (!historyControl) {
-      this.logger.info('Request history is not visible for the current Beeceptor plan or endpoint state.');
+      this.logger.info(
+        'Request history is not visible for the current Beeceptor plan or endpoint state.'
+      );
       return false;
     }
 
@@ -129,7 +148,10 @@ class EndpointPage {
     }
 
     const entry = this.page.getByText(new RegExp(escapeRegExp(identifier), 'i'));
-    await expect(entry, `Expected request history to include "${identifier}" when the feature is available.`).toBeVisible({
+    await expect(
+      entry,
+      `Expected request history to include "${identifier}" when the feature is available.`
+    ).toBeVisible({
       timeout: 15_000,
     });
 
@@ -202,7 +224,10 @@ class EndpointPage {
   _getMockRulesControl() {
     // The Bootstrap modal trigger is the only reliable opener; the nav-tab link (role=link) is
     // excluded because clicking it shows rules inline and never opens the dialog.
-    return this.page.locator('[data-bs-target=".allRules"]').filter({ hasText: /mock rules/i }).first()
+    return this.page
+      .locator('[data-bs-target=".allRules"]')
+      .filter({ hasText: /mock rules/i })
+      .first()
       .or(this.page.getByRole('button', { name: /mock rules/i }));
   }
 }

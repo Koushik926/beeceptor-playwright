@@ -8,10 +8,18 @@ dotenv.config({ path: envPath });
 const envSchema = z.object({
   BEECEPTER_EMAIL: z.string().email('BEECEPTER_EMAIL must be a valid email address'),
   BEECEPTER_PASSWORD: z.string().min(1, 'BEECEPTER_PASSWORD is required'),
-  BEECEPTER_BASE_URL: z.string().url('BEECEPTER_BASE_URL must be a valid URL').default('https://app.beeceptor.com'),
-  BEECEPTER_ENDPOINT_NAME: z.string().min(5, 'BEECEPTER_ENDPOINT_NAME must be at least 5 characters'),
+  BEECEPTER_BASE_URL: z
+    .string()
+    .url('BEECEPTER_BASE_URL must be a valid URL')
+    .default('https://app.beeceptor.com'),
+  BEECEPTER_ENDPOINT_NAME: z
+    .string()
+    .min(5, 'BEECEPTER_ENDPOINT_NAME must be at least 5 characters'),
   BEECEPTER_WEBHOOK_URL: z.string().url('BEECEPTER_WEBHOOK_URL must be a valid URL'),
-  BEECEPTER_TARGET_URL: z.string().url('BEECEPTER_TARGET_URL must be a valid URL').default('https://httpbin.org/post'),
+  BEECEPTER_TARGET_URL: z
+    .string()
+    .url('BEECEPTER_TARGET_URL must be a valid URL')
+    .default('https://httpbin.org/post'),
   PW_HEADLESS: z.enum(['true', 'false']).default('true'),
 });
 
@@ -37,7 +45,9 @@ const env = parsed.data;
 
 assertNotPlaceholder('BEECEPTER_EMAIL', env.BEECEPTER_EMAIL, ['you@example.com']);
 assertNotPlaceholder('BEECEPTER_PASSWORD', env.BEECEPTER_PASSWORD, ['replace-me']);
-assertNotPlaceholder('BEECEPTER_ENDPOINT_NAME', env.BEECEPTER_ENDPOINT_NAME, ['beeceptor-playwright-demo']);
+assertNotPlaceholder('BEECEPTER_ENDPOINT_NAME', env.BEECEPTER_ENDPOINT_NAME, [
+  'beeceptor-playwright-demo',
+]);
 
 module.exports = {
   env,

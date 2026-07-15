@@ -43,22 +43,34 @@ class DashboardPage {
     await this.open();
 
     if (await this._isEndpointConsoleOpen(endpointName)) {
-      this.logger.info({ endpointName }, 'Mock server console already open; reusing existing mock server');
+      this.logger.info(
+        { endpointName },
+        'Mock server console already open; reusing existing mock server'
+      );
       return new EndpointPage(this.page, endpointName);
     }
 
     const nameInput = this._getMockServerNameInput();
     const createButton = this._getCreateMockServerButton();
 
-    await expect(nameInput, 'Expected the mock server name input to be visible before creating the server.').toBeVisible();
-    await expect(createButton, 'Expected the Create Mock Server button to be visible before creating the server.').toBeVisible();
+    await expect(
+      nameInput,
+      'Expected the mock server name input to be visible before creating the server.'
+    ).toBeVisible();
+    await expect(
+      createButton,
+      'Expected the Create Mock Server button to be visible before creating the server.'
+    ).toBeVisible();
 
     await nameInput.fill(endpointName);
     await createButton.click();
     await throwIfBeeceptorBlocked(this.page, `creating or opening mock server "${endpointName}"`);
 
     if (await this._hasAlreadyExistsMessage()) {
-      this.logger.info({ endpointName }, 'Mock server already exists; opening the existing console');
+      this.logger.info(
+        { endpointName },
+        'Mock server already exists; opening the existing console'
+      );
       await this._openExistingEndpointConsole(endpointName);
       return new EndpointPage(this.page, endpointName);
     }
@@ -112,7 +124,10 @@ class DashboardPage {
       this.page.getByText(TEXT.authSuccess, { exact: true }),
     ]);
 
-    await expect(authenticatedSignal, 'Expected the Beeceptor authenticated home screen to be visible.').toBeVisible({
+    await expect(
+      authenticatedSignal,
+      'Expected the Beeceptor authenticated home screen to be visible.'
+    ).toBeVisible({
       timeout: 30_000,
     });
   }
@@ -125,7 +140,9 @@ class DashboardPage {
   async _isEndpointConsoleOpen(endpointName) {
     const urlMatches = this.page.url().includes(`/console/${endpointName}`);
     const mockRulesVisible = this.page.getByRole('button', { name: /mock rules/i });
-    const endpointTitleVisible = this.page.getByText(new RegExp(`#?${escapeRegExp(endpointName)}`, 'i'));
+    const endpointTitleVisible = this.page.getByText(
+      new RegExp(`#?${escapeRegExp(endpointName)}`, 'i')
+    );
 
     return (
       urlMatches ||
@@ -145,7 +162,10 @@ class DashboardPage {
     const endpointSignal = await waitForFirstVisibleLocator([
       this.page.getByRole('button', { name: /mock rules/i }),
       this.page.getByRole('button', { name: /proxy setup/i }),
-      this.page.locator('[data-bs-target=".allRules"]').filter({ hasText: /mock rules/i }).first(),
+      this.page
+        .locator('[data-bs-target=".allRules"]')
+        .filter({ hasText: /mock rules/i })
+        .first(),
       this.page.getByText(new RegExp(escapeRegExp(endpointName), 'i')),
       this.page.getByText(/loading configuration/i),
     ]);
@@ -155,7 +175,10 @@ class DashboardPage {
       `Expected the endpoint console for "${endpointName}" to be visible after creation or reuse.`
     ).toBeVisible({ timeout: 30_000 });
 
-    await expect(this.page, `Expected the URL to include the endpoint console path for "${endpointName}".`).toHaveURL(/\/console\//);
+    await expect(
+      this.page,
+      `Expected the URL to include the endpoint console path for "${endpointName}".`
+    ).toHaveURL(/\/console\//);
   }
 
   /**
@@ -199,7 +222,6 @@ class DashboardPage {
 
     return false;
   }
-
 }
 
 module.exports = { DashboardPage };

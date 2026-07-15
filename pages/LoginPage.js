@@ -1,7 +1,11 @@
 const { expect } = require('@playwright/test');
 const { createLogger } = require('../utils/logger');
 const { TEXT } = require('../utils/constants');
-const { firstVisibleLocator, throwIfBeeceptorBlocked, waitForFirstVisibleLocator } = require('../utils/helper');
+const {
+  firstVisibleLocator,
+  throwIfBeeceptorBlocked,
+  waitForFirstVisibleLocator,
+} = require('../utils/helper');
 
 class LoginPage {
   /**
@@ -66,7 +70,10 @@ class LoginPage {
     const emailField = this.page.locator('#email');
     const passwordField = this.page.locator('#password');
 
-    if ((await emailField.isVisible().catch(() => false)) || (await passwordField.isVisible().catch(() => false))) {
+    if (
+      (await emailField.isVisible().catch(() => false)) ||
+      (await passwordField.isVisible().catch(() => false))
+    ) {
       this.logger.info('Beeceptor sign-in form is already visible');
       return;
     }
@@ -98,8 +105,14 @@ class LoginPage {
     const emailField = this._getEmailField();
     const passwordField = this._getPasswordField();
 
-    await expect(emailField, 'Expected the email field to be visible before typing credentials.').toBeVisible();
-    await expect(passwordField, 'Expected the password field to be visible before typing credentials.').toBeVisible();
+    await expect(
+      emailField,
+      'Expected the email field to be visible before typing credentials.'
+    ).toBeVisible();
+    await expect(
+      passwordField,
+      'Expected the password field to be visible before typing credentials.'
+    ).toBeVisible();
 
     await emailField.fill(email);
     await passwordField.fill(password);
@@ -113,7 +126,10 @@ class LoginPage {
   async _submitSignInForm() {
     const submitButton = this._getSubmitButton();
 
-    await expect(submitButton, 'Expected the sign-in submit button to be visible before submission.').toBeVisible();
+    await expect(
+      submitButton,
+      'Expected the sign-in submit button to be visible before submission.'
+    ).toBeVisible();
     await submitButton.scrollIntoViewIfNeeded().catch(() => undefined);
     await submitButton.click();
     await throwIfBeeceptorBlocked(this.page, 'signing in');
@@ -153,7 +169,10 @@ class LoginPage {
       this._getSuccessToast(),
     ]);
 
-    await expect(authenticatedSignal, 'Expected Beeceptor to remain on an authenticated screen.').toBeVisible({
+    await expect(
+      authenticatedSignal,
+      'Expected Beeceptor to remain on an authenticated screen.'
+    ).toBeVisible({
       timeout: 30_000,
     });
   }
@@ -213,7 +232,10 @@ class LoginPage {
    * Output: the email field locator.
    */
   _getEmailField() {
-    return this.page.getByRole('textbox', { name: /^Email address$/i }).or(this.page.locator('#email')).first();
+    return this.page
+      .getByRole('textbox', { name: /^Email address$/i })
+      .or(this.page.locator('#email'))
+      .first();
   }
 
   /**
@@ -222,7 +244,10 @@ class LoginPage {
    * Output: the password field locator.
    */
   _getPasswordField() {
-    return this.page.getByLabel(/^Password$/i).or(this.page.locator('#password')).first();
+    return this.page
+      .getByLabel(/^Password$/i)
+      .or(this.page.locator('#password'))
+      .first();
   }
 
   /**
