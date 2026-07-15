@@ -1,0 +1,38 @@
+name: Playwright
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Install Playwright browsers
+        run: npx playwright install --with-deps chromium
+
+      - name: Run tests
+        env:
+          BEECEPTER_EMAIL: ${{ secrets.BEECEPTER_EMAIL }}
+          BEECEPTER_PASSWORD: ${{ secrets.BEECEPTER_PASSWORD }}
+          BEECEPTER_BASE_URL: ${{ secrets.BEECEPTER_BASE_URL }}
+          BEECEPTER_ENDPOINT_NAME: ${{ secrets.BEECEPTER_ENDPOINT_NAME }}
+          BEECEPTER_WEBHOOK_URL: ${{ secrets.BEECEPTER_WEBHOOK_URL }}
+          BEECEPTER_TARGET_URL: ${{ secrets.BEECEPTER_TARGET_URL }}
+          PW_HEADLESS: true
+        run: npm test

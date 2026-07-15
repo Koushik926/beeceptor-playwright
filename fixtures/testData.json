@@ -1,0 +1,60 @@
+{
+  "requestPayload": {
+    "name": "Beeceptor Playwright",
+    "amount": 125.5,
+    "id": "txn-20260702"
+  },
+  "rules": {
+    "syncForward": {
+      "description": "Playwright sync forward payload",
+      "request": {
+        "method": "POST",
+        "condition": "Request path starts with",
+        "path": "/playwright-sync-forward"
+      },
+      "behavior": {
+        "mode": "synchronous"
+      },
+      "callout": {
+        "method": "POST",
+        "targetEndpoint": "https://httpbin.org/post",
+        "payloadMode": "Forward original payload",
+        "authenticationMethod": "None",
+        "minTriggerDelay": 0,
+        "maxTriggerDelay": 0
+      }
+    },
+    "asyncCustom": {
+      "description": "Playwright async custom payload",
+      "request": {
+        "method": "POST",
+        "condition": "Request path starts with",
+        "path": "/playwright-async-custom"
+      },
+      "behavior": {
+        "mode": "asynchronous",
+        "statusCode": 200,
+        "delaySeconds": 0,
+        "responseBody": "{\n  \"status\": \"accepted\",\n  \"transactionId\": \"{{oReqBody 'id'}}\",\n  \"queryId\": \"{{oReqQueryParam 'id'}}\"\n}",
+        "responseHeaders": [
+          {
+            "name": "Content-Type",
+            "value": "application/json"
+          }
+        ]
+      },
+      "callout": {
+        "method": "POST",
+        "targetEndpoint": "https://httpbin.org/post",
+        "payloadMode": "Build a custom payload",
+        "payloadTemplate": "{\n  \"name\": \"{{oReqBody 'name'}}\",\n  \"amount\": \"{{oReqBody 'amount'}}\",\n  \"id\": \"{{oReqQueryParam 'id'}}\",\n  \"transactionId\": \"{{oResBody 'transactionId'}}\"\n}",
+        "authenticationMethod": "None",
+        "minTriggerDelay": 0,
+        "maxTriggerDelay": 0
+      }
+    }
+  },
+  "verification": {
+    "historyTimeoutMs": 15000
+  }
+}

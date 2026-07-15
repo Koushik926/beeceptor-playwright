@@ -1,0 +1,12 @@
+node_modules/
+reports/
+playwright-report/
+test-results/
+trace/
+*.log
+.env
+.auth/
+.DS_Store
+
+.claude/
+.continue/
